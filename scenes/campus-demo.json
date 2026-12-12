@@ -1,0 +1,37 @@
+// Sentetik demo kampüsü: gerçek Çankaya Üniversitesi geometrisi DEĞİLDİR.
+// Koordinatlar sahne orijinine göre ENU metre (e = doğu, n = kuzey); "agl" zeminden yükseklik.
+// Gerçek bina tabanları için: "osmGeoJson": "cankaya-buildings.geojson" eklenebilir
+// (yükseklik yoksa kat × 3.5 m kullanılır).
+{
+  "name": "Campus demo (synthetic)",
+  "origin": { "lat": 39.8160, "lon": 32.7230, "alt": 900 },
+  "extent": 320,
+  "terrain": { "flatHeight": 0 },
+
+  "buildings": [
+    { "name": "Mühendislik A", "min": [-150, -60], "max": [-90, 10],  "height": 18 },
+    { "name": "Mühendislik B", "min": [-60, -40],  "max": [0, 30],    "floors": 5 },
+    { "name": "Kütüphane",     "min": [30, 0],     "max": [90, 60],   "height": 22 },
+    { "name": "Rektörlük",     "min": [120, 20],   "max": [170, 70],  "height": 20 },
+    { "name": "Yemekhane",     "min": [-120, 60],  "max": [-60, 110], "height": 10 },
+    { "name": "Spor Salonu",   "min": [0, -140],   "max": [80, -80],  "height": 14 },
+    { "name": "Yurt",          "min": [180, -110], "max": [230, -40], "height": 25 },
+    { "name": "Laboratuvar",   "min": [-200, 80],  "max": [-160, 150],"height": 12 },
+    { "name": "Amfi",          "min": [100, -60],  "max": [150, -10], "height": 12 },
+    { "name": "İdari Bina",    "min": [-40, 100],  "max": [30, 160],  "floors": 4 }
+  ],
+
+  "nodes": {
+    "A": { "e": -230, "n": -30, "agl": 2.6 },
+    "B": { "e": 240,  "n": 50,  "agl": 2.6 }
+  },
+
+  "defaultTarget": { "e": 10, "n": 40, "agl": 35 },
+
+  "accessiblePoints": [
+    { "name": "Kütüphane çatısı",      "kind": "Rooftop", "e": 60,  "n": 30,  "agl": 23.5 },
+    { "name": "Rektörlük 4. kat pencere", "kind": "Window", "e": 145, "n": 19, "agl": 12 },
+    { "name": "Otopark direği (8 m)",  "kind": "Mast",    "e": 10,  "n": 75,  "agl": 8 },
+    { "name": "Çimenlik zemin",        "kind": "Ground",  "e": -20, "n": 60,  "agl": 1.5 }
+  ]
+}

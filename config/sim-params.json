@@ -1,0 +1,104 @@
+// Simülasyon parametreleri. Birimler SI (m, s, kg, rad/s); RF değerleri dB/dBm.
+// RF kalibrasyon katsayıları (referenceLossDb, pathLossExponent, buildingLossDb,
+// shadowingSigmaDb) kampüs kalibrasyon setine fit edildikten sonra burada güncellenir.
+{
+  "quadrotor": {
+    "frameMass": 1.40,
+    "payloadMass": 0.20,
+    "armLength": 0.25,
+    "thrustCoefficient": 1.2e-5,
+    "torqueCoefficient": 1.9e-7,
+    "motorTimeConstant": 0.03,
+    "motorMaxSpeed": 1100,
+    "inertia": { "x": 0.021, "y": 0.021, "z": 0.037 },
+    "dragCoefficientArea": 0.06,
+    "angularDamping": 0.004,
+    "airDensity": 1.10
+  },
+
+  "controller": {
+    "maxHorizontalSpeed": 10.0,
+    "maxClimbSpeed": 3.0,
+    "maxDescentSpeed": 2.0,
+    "maxTiltDeg": 30.0
+  },
+
+  "rf": {
+    // Varsayılan LoRa profili: 868.1 MHz, BW 125 kHz, CR 4/5, SF9, +14 dBm.
+    // Kontrollü kör nokta testleri için: "spreadingFactor": 7 ve düşük "txPowerDbm".
+    "frequencyMHz": 868.1,
+    "bandwidthHz": 125000,
+    "spreadingFactor": 9,
+    "codingRate": 5,
+    "txPowerDbm": 14,
+    "noiseFigureDb": 6,
+    "cableLossDb": 0.5,
+    "antennaPeakGainDbi": 2.15,
+    "referenceDistanceM": 1.0,
+    "referenceLossDb": 31.2,
+    "pathLossExponent": 2.7,
+    "buildingLossDb": 14,
+    // Engel kaybı (RF modeli v4): birinci Fresnel bölgesi açıklığı + ITU-R P.526 bıçak sırtı
+    // kırınımı. Link boyunca ~2 m'de bir en yüksek çatı ya da arazi noktası örneklenir, en
+    // kritik nokta (en büyük ν) baskın engeldir; J(ν) = 0 dB, ν ≤ −0,78.
+    // Hat binanın içinden geçiyorsa kırınım kaybı ile bina kaybından küçük olanı alınır.
+    //   "multiEdge"     = v4 + Deygout: baskın engelin iki yanındaki birer ayrı engel de eklenir.
+    //   "knifeEdge"     = rapordaki haliyle v4 (yalnızca baskın engel).
+    //   "buildingCount" = eski v3 kuralı (bina başına sabit buildingLossDb).
+    "obstacleModel": "multiEdge",
+    "profileStepM": 2.0,
+    // FR4 ve link rengi: birinci Fresnel bölgesinin en az bu kadarı açık olmalı.
+    "fresnelClearanceRequired": 0.6,
+    "shadowingSigmaDb": 4,
+    "shadowingTimeConstantS": 3,
+    "requiredMarginDb": 10
+  },
+
+  "wind": {
+    "meanSpeed": 3.0,
+    "directionFromDeg": 270,
+    "gustSigma": 0.8,
+    "gustTimeConstant": 2.0,
+    "seed": 1234
+  },
+
+  "timing": {
+    "physicsHz": 500,
+    "channelTableHz": 5,
+    "stateHz": 20,
+    "logHz": 20
+  },
+
+  // Node A ve B araçtır; drone A aracından doğrudan A↔B linki zayıflayınca, kopmadan kalkar.
+  "mission": {
+    "launchOnLinkLoss": true,
+    // Karar, A↔B marjının marginAverageS saniyelik ortalamasına göre verilir (anlık değere değil).
+    // Kalkış: ortalama marj launchMarginDb'nin altında launchDelayS boyunca kalırsa.
+    // 10 dB marj, SF9'da RSSI ≈ −119,5 dBm demektir (eşik −129,5 dBm).
+    "launchMarginDb": 10.0,
+    "marginAverageS": 5.0,
+    "launchDelayS": 2.0,
+    // Yerleşik FR4 (GCS yerine): kopuşta ve araçlar ilerledikçe röle noktasını hesaplar.
+    // Gerçek GCS FR4'ü kendisi gönderecekse false yapın.
+    "autoRelayPlanning": true,
+    "replanIntervalS": 3.0,
+    "replanMoveM": 10.0,
+    // Dönüş: ortalama marj returnMarginDb'nin üstünde returnDelayS boyunca kalırsa drone A aracına
+    // döner ve iner. Eşik kalkıştan yüksek ve süre uzun; kısa bir düzelme drone'u gidip-gelmeye zorlamaz.
+    "returnOnLinkRestore": true,
+    "returnMarginDb": 15.0,
+    "returnDelayS": 20.0,
+    "vehicleSpeedMps": 5.0
+  },
+
+  "udp": {
+    "listenPort": 47001,
+    "gcsHost": "127.0.0.1",
+    "gcsPort": 47002
+  },
+
+  // Saha verisinden fit edilen eğri hazır olunca: "packetSuccessCurveCsv": "packet-success.csv"
+  "packetSuccessCurveCsv": null,
+  "logDirectory": "logs",
+  "shadowingSeed": 7
+}
